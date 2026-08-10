@@ -6,16 +6,16 @@ if ($_SESSION['login'] == true && $_SESSION['fname'] != "" && $_SESSION['userid'
     $msg = [];
     if (isset($_POST['submit'])) {
         // Get form data
-        $did            = trim($_POST['did'] ?? '');
-        $sname          = trim($_POST['sname'] ?? '');
-        $dob            = trim($_POST['dob'] ?? '');
-        $blood          = trim($_POST['blood'] ?? '');
-        $gender         = trim($_POST['gender'] ?? '');
-        $phone          = trim($_POST['phone'] ?? '');
-        $email          = trim($_POST['email'] ?? '');
-        $address        = trim($_POST['address'] ?? '');
-        $admission_date = trim($_POST['admission_date'] ?? '');
-        $is_active      = isset($_POST['is_active']) ? (int) $_POST['is_active'] : 1;
+        $did            = $_POST['did'];
+        $sname          = $_POST['sname'];
+        $dob            = $_POST['dob'];
+        $blood          = $_POST['blood'];
+        $gender         = $_POST['gender'];
+        $phone          = $_POST['phone'];
+        $email          = $_POST['email'];
+        $address        = $_POST['address'];
+        $admission_date = $_POST['admission_date'];
+        $is_active      = $_POST['is_active'];
         // Validation
         if ($did == '') {
             $msg['did'] = "Please select a department.";
@@ -43,8 +43,6 @@ if ($_SESSION['login'] == true && $_SESSION['fname'] != "" && $_SESSION['userid'
 
         if ($email == '') {
             $msg['email'] = "Email is required.";
-        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $msg['email'] = "Please enter a valid email address.";
         }
 
         if ($address == '') {
@@ -113,7 +111,7 @@ if ($_SESSION['login'] == true && $_SESSION['fname'] != "" && $_SESSION['userid'
 
             if ($result) {
 
-                header("Location: list-student.php?success=1");
+                header("Location: list-student.php");
                 exit;
             } else {
 
@@ -121,7 +119,7 @@ if ($_SESSION['login'] == true && $_SESSION['fname'] != "" && $_SESSION['userid'
             }
         }
     }
-    // $sql = "SELECT * FROM `department` WHERE delete_at IS NULL";
+    
 
 ?>
     <!DOCTYPE html>
@@ -182,19 +180,13 @@ if ($_SESSION['login'] == true && $_SESSION['fname'] != "" && $_SESSION['userid'
 
                                                 <?php
                                                 $sql = "SELECT id, d_name FROM department ORDER BY d_name ASC";
-                                                $departmentStmt = $dbh->conn->query($sql);
-                                                $departments = $departmentStmt->fetchAll(PDO::FETCH_ASSOC);
+                                                $stmt = $dbh->conn->query($sql);
+                                                $departments = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-                                                foreach ($departments as $department):
+                                                foreach ($departments as $department){
                                                 ?>
-
-                                                    <option
-                                                        value="<?= $department['id'] ?>"
-                                                        <?= (isset($_POST['did']) && $_POST['did'] == $department['id']) ? 'selected' : '' ?>>
-                                                        <?= htmlspecialchars($department['d_name']) ?>
-                                                    </option>
-
-                                                <?php endforeach; ?>
+                                                    <option value="<?= $department['id'] ?>"> <?= htmlspecialchars($department['d_name']) ?> </option>
+                                                <?php } ?>
 
                                             </select>
 

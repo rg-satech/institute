@@ -21,10 +21,16 @@
     <!-- Divider -->
     <hr class="sidebar-divider">
     <li class="nav-item active">
+        <a class="nav-link" href="list-student.php">
+            <i class="fas fa-fw fa-users"></i>
+            <span>Student list</span></a>
+    </li>
+    <li class="nav-item active">
         <a class="nav-link" href="create-student.php">
             <i class="fas fa-fw fa-users"></i>
             <span>Create Student</span></a>
     </li>
+    
     <!-- Divider -->
     <hr class="sidebar-divider">
     <!-- Sidebar Toggler (Sidebar) -->

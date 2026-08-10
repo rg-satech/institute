@@ -2,8 +2,126 @@
 session_start();
 // var_dump($_SESSION);
 if ($_SESSION['login'] == true && $_SESSION['fname'] != "" && $_SESSION['userid'] != "" && $_SESSION['email'] != "") {
-require_once "config/db.php";
-$sql = "SELECT * FROM `department` WHERE delete_at IS NULL";
+    require_once "config/db.php";
+    $msg = [];
+    if (isset($_POST['submit'])) {
+        // Get form data
+        $did            = trim($_POST['did'] ?? '');
+        $sname          = trim($_POST['sname'] ?? '');
+        $dob            = trim($_POST['dob'] ?? '');
+        $blood          = trim($_POST['blood'] ?? '');
+        $gender         = trim($_POST['gender'] ?? '');
+        $phone          = trim($_POST['phone'] ?? '');
+        $email          = trim($_POST['email'] ?? '');
+        $address        = trim($_POST['address'] ?? '');
+        $admission_date = trim($_POST['admission_date'] ?? '');
+        $is_active      = isset($_POST['is_active']) ? (int) $_POST['is_active'] : 1;
+        // Validation
+        if ($did == '') {
+            $msg['did'] = "Please select a department.";
+        }
+
+        if ($sname == '') {
+            $msg['sname'] = "Student name is required.";
+        }
+
+        if ($dob == '') {
+            $msg['dob'] = "Date of birth is required.";
+        }
+
+        if ($blood == '') {
+            $msg['blood'] = "Please select blood group.";
+        }
+
+        if ($gender == '') {
+            $msg['gender'] = "Please select gender.";
+        }
+
+        if ($phone == '') {
+            $msg['phone'] = "Phone number is required.";
+        }
+
+        if ($email == '') {
+            $msg['email'] = "Email is required.";
+        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $msg['email'] = "Please enter a valid email address.";
+        }
+
+        if ($address == '') {
+            $msg['address'] = "Address is required.";
+        }
+
+        if ($admission_date == '') {
+            $msg['admission_date'] = "Admission date is required.";
+        }
+
+        // Image Upload
+        $imageName = null;
+
+        // Insert into database
+        if (empty($msg)) {
+
+            $create_at = date('Y-m-d H:i:s');
+
+            $sql = "INSERT INTO students
+                (
+                    did,
+                    sname,
+                    dob,
+                    blood,
+                    gender,
+                    phone,
+                    email,
+                    address,
+                    admission_date,
+                    image,
+                    is_active,
+                    create_at
+                )
+                VALUES
+                (
+                    :did,
+                    :sname,
+                    :dob,
+                    :blood,
+                    :gender,
+                    :phone,
+                    :email,
+                    :address,
+                    :admission_date,
+                    :image,
+                    :is_active,
+                    :create_at
+                )";
+
+            $stmt = $dbh->conn->prepare($sql);
+
+            $result = $stmt->execute([
+                ':did'            => $did,
+                ':sname'          => $sname,
+                ':dob'            => $dob,
+                ':blood'          => $blood,
+                ':gender'         => $gender,
+                ':phone'          => $phone,
+                ':email'          => $email,
+                ':address'        => $address,
+                ':admission_date' => $admission_date,
+                ':image'          => $imageName,
+                ':is_active'      => $is_active,
+                ':create_at'      => $create_at
+            ]);
+
+            if ($result) {
+
+                header("Location: list-student.php?success=1");
+                exit;
+            } else {
+
+                $msg['error'] = "Student registration failed.";
+            }
+        }
+    }
+    // $sql = "SELECT * FROM `department` WHERE delete_at IS NULL";
 
 ?>
     <!DOCTYPE html>
@@ -60,14 +178,23 @@ $sql = "SELECT * FROM `department` WHERE delete_at IS NULL";
                                         <div class="form-group">
                                             <label for="did">Department</label>
                                             <select name="did" id="did" class="form-control">
-                                                <option value="">~~SELECT~~</option>
+                                                <option value="">~~SELECT DEPARTMENT~~</option>
 
                                                 <?php
-                                                // Example:
-                                                // foreach ($departments as $department) {
-                                                //     echo "<option value='{$department['id']}'>{$department['dname']}</option>";
-                                                // }
+                                                $sql = "SELECT id, d_name FROM department ORDER BY d_name ASC";
+                                                $departmentStmt = $dbh->conn->query($sql);
+                                                $departments = $departmentStmt->fetchAll(PDO::FETCH_ASSOC);
+
+                                                foreach ($departments as $department):
                                                 ?>
+
+                                                    <option
+                                                        value="<?= $department['id'] ?>"
+                                                        <?= (isset($_POST['did']) && $_POST['did'] == $department['id']) ? 'selected' : '' ?>>
+                                                        <?= htmlspecialchars($department['d_name']) ?>
+                                                    </option>
+
+                                                <?php endforeach; ?>
 
                                             </select>
 
